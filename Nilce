@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Nilce Pires Estética — Gestão de Tratamentos</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: #FAF6F1;
+    color: #3A2E28;
+  }
+  .page {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 20px 16px 60px;
+  }
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 18px;
+    flex-wrap: wrap;
+  }
+  .title {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 700;
+    color: #8B5A4A;
+    letter-spacing: -0.01em;
+  }
+  .subtitle {
+    margin: 4px 0 0;
+    font-size: 13px;
+    color: #9a8478;
+  }
+  .add-btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: #8B5A4A;
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 10px 16px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .add-btn:hover { background: #7a4c3d; }
+  .search-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #fff;
+    border: 1px solid #EADFD6;
+    border-radius: 10px;
+    padding: 9px 12px;
+    margin-bottom: 16px;
+  }
+  .search-bar input {
+    border: none;
+    outline: none;
+    font-size: 14px;
+    flex: 1;
+    background: transparent;
+    color: #3A2E28;
+  }
+  .save-status {
+    font-size: 11px;
+    color: #8B5A4A;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .empty {
+    text-align: center;
+    color: #a8978c;
+    font-size: 14px;
+    padding: 40px 16px;
+    background: #fff;
+    border-radius: 12px;
+    border: 1px dashed #EADFD6;
+  }
+  .list { display: flex; flex-direction: column; gap: 10px; }
+  .card {
+    background: #fff;
+    border: 1px solid #EFE6DE;
+    border-radius: 14px;
+    overflow: hidden;
+  }
+  .card-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    cursor: pointer;
+  }
+  .card-header input {
+    border: none;
+    outline: none;
+    background: transparent;
+    color: #3A2E28;
+    width: 100%;
+  }
+  .name-input { font-size: 15px; font-weight: 600; padding: 2px 0; }
+  .treatment-input { font-size: 12.5px; color: #9a8478; padding: 1px 0; }
+  .progress-wrap {
+    display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 56px;
+  }
+  .progress-track {
+    width: 48px; height: 6px; border-radius: 4px; background: #F1E6DC; overflow: hidden;
+  }
+  .progress-fill { height: 100%; background: #C98A6F; border-radius: 4px; transition: width .2s ease; }
+  .progress-label { font-size: 11px; color: #a8978c; font-weight: 600; }
+  .icon-btn {
+    border: none; background: transparent; cursor: pointer; padding: 6px; display: flex; color: #c4a99c;
+  }
+  .icon-btn.download { color: #8B5A4A; }
+  .card-body {
+    border-top: 1px solid #F2EAE2;
+    padding: 14px;
+    background: #FFFCF9;
+    display: none;
+  }
+  .card-body.open { display: block; }
+  .field-row {
+    display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px;
+  }
+  .field-row label { font-size: 13px; color: #7a6a60; font-weight: 600; }
+  .field-row input {
+    border: 1px solid #EADFD6; border-radius: 8px; padding: 6px 10px; font-size: 13px; color: #3A2E28; background: #fff;
+  }
+  .sessions-grid {
+    display: grid; grid-template-columns: 1fr; gap: 8px;
+  }
+  .session-row { display: flex; align-items: center; gap: 8px; }
+  .session-row input[type="time"] { flex: 0 0 84px; }
+  .session-row.soon {
+    background: #FFF4E0;
+    border-radius: 8px;
+    padding: 4px 6px;
+    margin: -4px -6px;
+  }
+  .whatsapp-btn {
+    flex-shrink: 0;
+    width: 30px; height: 30px;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 50%;
+    background: #EFF7EE;
+    text-decoration: none;
+    font-size: 14px;
+  }
+  .whatsapp-btn.soon {
+    background: #FFE3B0;
+    animation: pulse 1.6s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(255, 170, 0, 0.4); }
+    50% { box-shadow: 0 0 0 5px rgba(255, 170, 0, 0); }
+  }
+  .check-btn {
+    width: 26px; height: 26px; border-radius: 50%; border: 1.5px solid #D9C7BB;
+    background: #fff; color: #9a8478; font-size: 11px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0;
+  }
+  .check-btn.done { background: #8B5A4A; border-color: #8B5A4A; color: #fff; }
+  .session-row input {
+    flex: 1; border: 1px solid #EADFD6; border-radius: 7px; padding: 5px 7px;
+    font-size: 12px; color: #3A2E28; background: #fff; min-width: 0;
+  }
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(40,28,22,0.7);
+    display: none; align-items: center; justify-content: center; padding: 16px; z-index: 1000;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal-content {
+    background: #fff; border-radius: 14px; padding: 16px; max-width: 420px; width: 100%;
+    max-height: 90vh; overflow-y: auto; display: flex; flex-direction: column; gap: 12px;
+  }
+  .modal-content p { font-size: 13px; color: #7a6a60; margin: 0; text-align: center; }
+  .modal-content img { width: 100%; height: auto; border-radius: 8px; border: 1px solid #EADFD6; }
+  .modal-actions { display: flex; gap: 10px; }
+  .modal-actions a, .modal-actions button {
+    flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px;
+    border-radius: 10px; padding: 10px 14px; font-size: 14px; font-weight: 600;
+    text-decoration: none; cursor: pointer; border: none;
+  }
+  .modal-download { background: #8B5A4A; color: #fff; }
+  .modal-close { background: #F1E6DC; color: #7a6a60; }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="header">
+    <div>
+      <h1 class="title">Nilce Pires Estética</h1>
+      <p class="subtitle">Gestão de marcações &amp; sessões de tratamento</p>
+    </div>
+    <button class="add-btn" id="addBtn">+ Nova cliente</button>
+  </div>
+
+  <div class="search-bar">
+    🔍 <input id="searchInput" placeholder="Procurar cliente..." />
+    <span class="save-status" id="saveStatus"></span>
+  </div>
+
+  <div class="empty" id="emptyMsg" style="display:none;">Ainda não há clientes registadas.</div>
+  <div class="list" id="list"></div>
+</div>
+
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal-content">
+    <p>Toca e segura na imagem para guardar, ou usa o botão "Descarregar".</p>
+    <img id="modalImg" src="" alt="Ficha" />
+    <div class="modal-actions">
+      <a id="modalDownload" class="modal-download" download="ficha.jpg">⬇ Descarregar</a>
+      <button class="modal-close" id="modalClose">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const SESSION_COUNT = 10;
+const STORAGE_KEY = "nilce_clients_v1";
+
+function emptyClient() {
+  return {
+    id: "c_" + Date.now() + "_" + Math.random().toString(36).slice(2, 8),
+    nome: "",
+    telefone: "",
+    tratamento: "",
+    dataInicio: "",
+    sessoes: Array.from({ length: SESSION_COUNT }, () => ({ data: "", hora: "", feito: false })),
+  };
+}
+
+function loadClients() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? JSON.parse(raw) : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+function saveClients(clients) {
+  const status = document.getElementById("saveStatus");
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(clients));
+    status.textContent = "Guardado ✓";
+    setTimeout(() => (status.textContent = ""), 1200);
+  } catch (e) {
+    status.textContent = "Erro ao guardar";
+  }
+}
+
+let clients = loadClients();
+let openId = null;
+
+function formatDate(d) {
+  if (!d) return "—";
+  const [y, m, day] = d.split("-");
+  return `${day}/${m}/${y}`;
+}
+
+function isWithinNext24h(dateStr, timeStr) {
+  if (!dateStr) return false;
+  const sessionDateTime = new Date(`${dateStr}T${timeStr || "09:00"}`);
+  const now = new Date();
+  const diffMs = sessionDateTime - now;
+  const hours24 = 24 * 60 * 60 * 1000;
+  return diffMs > 0 && diffMs <= hours24;
+}
+
+function buildWhatsappLink(client, session, idx) {
+  const phoneDigits = (client.telefone || "").replace(/\D/g, "");
+  // Default to Portugal country code if a 9-digit local number was entered
+  const phone = phoneDigits.length === 9 ? "351" + phoneDigits : phoneDigits;
+  const dateLabel = formatDate(session.data);
+  const timeLabel = session.hora ? ` às ${session.hora}` : "";
+  const msg = `Olá ${client.nome || ""}! 😊 A confirmar a sua sessão ${idx + 1}/10 de ${client.tratamento || "tratamento"} no dia ${dateLabel}${timeLabel}, na Nilce Pires Estética. Pode confirmar a presença? Obrigada!`;
+  return `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`;
+}
+
+function render() {
+  const search = document.getElementById("searchInput").value.toLowerCase();
+  const list = document.getElementById("list");
+  const emptyMsg = document.getElementById("emptyMsg");
+  const filtered = clients.filter(c => c.nome.toLowerCase().includes(search));
+
+  emptyMsg.style.display = filtered.length === 0 ? "block" : "none";
+  emptyMsg.textContent = clients.length === 0
+    ? 'Ainda não há clientes registadas. Clica em "Nova cliente" para começar.'
+    : "Nenhuma cliente encontrada.";
+
+  list.innerHTML = filtered.map(c => {
+    const doneCount = c.sessoes.filter(s => s.feito).length;
+    const isOpen = openId === c.id;
+    return `
+    <div class="card" data-id="${c.id}">
+      <div class="card-header" data-action="toggle">
+        <div style="flex:1;min-width:0;">
+          <input class="name-input" data-field="nome" placeholder="Nome da cliente" value="${escapeHtml(c.nome)}" />
+          <input class="treatment-input" data-field="telefone" placeholder="Telemóvel (ex: 912345678)" value="${escapeHtml(c.telefone || "")}" />
+          <input class="treatment-input" data-field="tratamento" placeholder="Tratamento (ex: Radiofrequência facial)" value="${escapeHtml(c.tratamento)}" />
+        </div>
+        <div class="progress-wrap">
+          <div class="progress-track"><div class="progress-fill" style="width:${(doneCount/SESSION_COUNT)*100}%"></div></div>
+          <span class="progress-label">${doneCount}/${SESSION_COUNT}</span>
+        </div>
+        <button class="icon-btn download" data-action="download" title="Descarregar ficha">⬇</button>
+        <button class="icon-btn" data-action="delete" title="Remover">🗑</button>
+      </div>
+      <div class="card-body ${isOpen ? "open" : ""}">
+        <div class="field-row">
+          <label>Data de início</label>
+          <input type="date" data-field="dataInicio" value="${c.dataInicio}" />
+        </div>
+        <div class="sessions-grid">
+          ${c.sessoes.map((s, idx) => {
+            const soon = isWithinNext24h(s.data, s.hora);
+            return `
+            <div class="session-row ${soon ? "soon" : ""}">
+              <button class="check-btn ${s.feito ? "done" : ""}" data-action="toggleSession" data-idx="${idx}">
+                ${s.feito ? "✓" : idx + 1}
+              </button>
+              <input type="date" data-field="sessionDate" data-idx="${idx}" value="${s.data}" />
+              <input type="time" data-field="sessionTime" data-idx="${idx}" value="${s.hora || ""}" />
+              ${s.data ? `<a class="whatsapp-btn ${soon ? "soon" : ""}" href="${buildWhatsappLink(c, s, idx)}" target="_blank" rel="noopener" title="${soon ? "Sessão nas próximas 24h — confirmar agora" : "Enviar confirmação por WhatsApp"}">${soon ? "🔔" : "💬"}</a>` : ""}
+            </div>`;
+          }).join("")}
+        </div>
+      </div>
+    </div>`;
+  }).join("");
+
+  attachCardEvents();
+}
+
+function escapeHtml(str) {
+  return (str || "").replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+}
+
+function attachCardEvents() {
+  document.querySelectorAll(".card").forEach(card => {
+    const id = card.dataset.id;
+    const client = clients.find(c => c.id === id);
+
+    card.querySelector('[data-action="toggle"]').addEventListener("click", (e) => {
+      if (e.target.tagName === "INPUT" || e.target.closest("button")) return;
+      openId = openId === id ? null : id;
+      render();
+    });
+
+    card.querySelector('[data-field="nome"]').addEventListener("input", (e) => {
+      client.nome = e.target.value;
+      saveClients(clients);
+    });
+    card.querySelector('[data-field="telefone"]').addEventListener("input", (e) => {
+      client.telefone = e.target.value;
+      saveClients(clients);
+    });
+    card.querySelector('[data-field="tratamento"]').addEventListener("input", (e) => {
+      client.tratamento = e.target.value;
+      saveClients(clients);
+    });
+    const dataInicioEl = card.querySelector('[data-field="dataInicio"]');
+    if (dataInicioEl) dataInicioEl.addEventListener("change", (e) => {
+      client.dataInicio = e.target.value;
+      saveClients(clients);
+    });
+
+    card.querySelectorAll('[data-action="toggleSession"]').forEach(btn => {
+      btn.addEventListener("click", () => {
+        const idx = parseInt(btn.dataset.idx, 10);
+        client.sessoes[idx].feito = !client.sessoes[idx].feito;
+        saveClients(clients);
+        render();
+      });
+    });
+
+    card.querySelectorAll('[data-field="sessionDate"]').forEach(input => {
+      input.addEventListener("change", (e) => {
+        const idx = parseInt(input.dataset.idx, 10);
+        client.sessoes[idx].data = e.target.value;
+        saveClients(clients);
+      });
+    });
+
+    card.querySelectorAll('[data-field="sessionTime"]').forEach(input => {
+      input.addEventListener("change", (e) => {
+        const idx = parseInt(input.dataset.idx, 10);
+        client.sessoes[idx].hora = e.target.value;
+        saveClients(clients);
+      });
+    });
+
+    const deleteBtn = card.querySelector('[data-action="delete"]');
+    deleteBtn.addEventListener("click", () => {
+      if (confirm(`Remover ${client.nome || "esta cliente"}?`)) {
+        clients = clients.filter(c => c.id !== id);
+        saveClients(clients);
+        render();
+      }
+    });
+
+    const downloadBtn = card.querySelector('[data-action="download"]');
+    downloadBtn.addEventListener("click", () => generateCardImage(client));
+  });
+}
+
+function generateCardImage(c) {
+  const W = 800;
+  const ROW_H = 46;
+  const headerH = 230;
+  const sessionsPerCol = Math.ceil(SESSION_COUNT / 2);
+  const sessionsH = sessionsPerCol * ROW_H + 60;
+  const H = headerH + sessionsH + 60;
+
+  const canvas = document.createElement("canvas");
+  canvas.width = W;
+  canvas.height = H;
+  const ctx = canvas.getContext("2d");
+
+  ctx.fillStyle = "#FAF6F1";
+  ctx.fillRect(0, 0, W, H);
+
+  ctx.fillStyle = "#8B5A4A";
+  ctx.fillRect(0, 0, W, 90);
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "bold 28px Segoe UI, Arial";
+  ctx.fillText("Nilce Pires Estética", 32, 40);
+  ctx.font = "15px Segoe UI, Arial";
+  ctx.fillStyle = "#F1DCD3";
+  ctx.fillText("Ficha de marcações de tratamento", 32, 68);
+
+  let y = 130;
+  ctx.fillStyle = "#3A2E28";
+  ctx.font = "bold 24px Segoe UI, Arial";
+  ctx.fillText(c.nome || "Cliente sem nome", 32, y);
+
+  y += 32;
+  ctx.font = "16px Segoe UI, Arial";
+  ctx.fillStyle = "#7a6a60";
+  ctx.fillText(`Tratamento: ${c.tratamento || "—"}`, 32, y);
+
+  y += 26;
+  ctx.fillText(`Início: ${formatDate(c.dataInicio)}`, 32, y);
+
+  const doneCount = c.sessoes.filter(s => s.feito).length;
+  y += 26;
+  ctx.fillStyle = "#8B5A4A";
+  ctx.font = "bold 16px Segoe UI, Arial";
+  ctx.fillText(`Sessões concluídas: ${doneCount}/${SESSION_COUNT}`, 32, y);
+
+  y += 24;
+  ctx.strokeStyle = "#EADFD6";
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(32, y);
+  ctx.lineTo(W - 32, y);
+  ctx.stroke();
+
+  const colW = (W - 64) / 2;
+  const startY = y + 36;
+  c.sessoes.forEach((s, idx) => {
+    const col = idx < sessionsPerCol ? 0 : 1;
+    const row = idx % sessionsPerCol;
+    const x = 32 + col * colW;
+    const rowY = startY + row * ROW_H;
+
+    ctx.beginPath();
+    ctx.arc(x + 16, rowY, 15, 0, Math.PI * 2);
+    ctx.fillStyle = s.feito ? "#8B5A4A" : "#ffffff";
+    ctx.fill();
+    ctx.strokeStyle = "#D9C7BB";
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    ctx.fillStyle = s.feito ? "#ffffff" : "#9a8478";
+    ctx.font = "bold 13px Segoe UI, Arial";
+    ctx.textAlign = "center";
+    ctx.fillText(s.feito ? "✓" : String(idx + 1), x + 16, rowY + 5);
+    ctx.textAlign = "left";
+
+    ctx.fillStyle = "#3A2E28";
+    ctx.font = "15px Segoe UI, Arial";
+    ctx.fillText(`Sessão ${idx + 1}`, x + 42, rowY - 2);
+    ctx.fillStyle = "#9a8478";
+    ctx.font = "13px Segoe UI, Arial";
+    ctx.fillText(`${formatDate(s.data)}${s.hora ? "  •  " + s.hora : ""}`, x + 42, rowY + 14);
+  });
+
+  ctx.fillStyle = "#c4a99c";
+  ctx.font = "11px Segoe UI, Arial";
+  ctx.fillText(`Gerado em ${new Date().toLocaleDateString("pt-PT")}`, 32, H - 16);
+
+  const dataUrl = canvas.toDataURL("image/jpeg", 0.92);
+  const safeName = (c.nome || "cliente").trim().replace(/[^a-zA-Z0-9À-ÿ ]/g, "").replace(/\s+/g, "_");
+
+  // Show in modal — this is the reliable method across Safari/Chrome/mobile.
+  // (Auto-triggering download via a.click() is unreliable on iOS Safari with data: URLs.)
+  document.getElementById("modalImg").src = dataUrl;
+  document.getElementById("modalDownload").href = dataUrl;
+  document.getElementById("modalDownload").download = `ficha_${safeName || "cliente"}.jpg`;
+  document.getElementById("modalOverlay").classList.add("open");
+}
+
+document.getElementById("addBtn").addEventListener("click", () => {
+  const c = emptyClient();
+  clients.unshift(c);
+  openId = c.id;
+  saveClients(clients);
+  render();
+});
+
+document.getElementById("searchInput").addEventListener("input", render);
+
+document.getElementById("modalClose").addEventListener("click", () => {
+  document.getElementById("modalOverlay").classList.remove("open");
+});
+document.getElementById("modalOverlay").addEventListener("click", (e) => {
+  if (e.target.id === "modalOverlay") e.target.classList.remove("open");
+});
+
+render();
+</script>
+</body>
+</html>
